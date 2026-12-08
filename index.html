@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dapóg — Connection Deck</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --card-bg: #ffffff;
+      --text: #231f20;
+      --muted: #665e5a;
+      --border: #e5ddd2;
+      --accent: #d96b27;
+      --accent-soft: #fff1e6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      padding: 9px 14px;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(35, 31, 32, 0.04);
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .spinner-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mode-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .theme-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .card {
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 20px;
+      background: #fffdfb;
+      margin-top: 12px;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .prompt-main {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0 0 14px;
+    }
+
+    .prompt-deep {
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .prompt-deep strong {
+      color: var(--accent);
+      display: block;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .token-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 36px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      margin-top: 8px;
+    }
+
+    .token {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 0, 0, 0.12);
+      display: inline-block;
+    }
+
+    .closing-box {
+      display: none;
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 14px;
+      background: #f5f8f5;
+      border: 1px solid #c9dec9;
+    }
+
+    .closing-box.show {
+      display: block;
+    }
+
+    .note {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1 id="titleText">Dapóg</h1>
+        <p class="subtitle" id="subtitleText">Low-pressure connection • Non-competitive • Shared space</p>
+      </div>
+      <div class="controls-row">
+        <button id="langToggle" onclick="toggleLang()">EN / Hiligaynon</button>
+        <button id="depthToggle" onclick="toggleDepth()">Depth: Gentle</button>
+      </div>
+    </header>
+
+    <!-- 1. Spinner -->
+    <section class="panel">
+      <div class="section-label" id="spinnerLabel">Step 1 • Spin Mode</div>
+      <div class="spinner-box">
+        <div>
+          <span class="mode-badge" id="currentMode">Tell &amp; Share</span>
+          <div class="note" id="modeCue">Share a story, memory, or perspective at your own pace.</div>
+        </div>
+        <button class="primary" id="spinBtn" onclick="spinMode()">Spin Mode</button>
+      </div>
+    </section>
+
+    <!-- 2. Theme & Card -->
+    <section class="panel">
+      <div class="section-label" id="themeLabel">Step 2 • Choose a Theme &amp; Draw</div>
+      <div class="theme-pills" id="themePills"></div>
+
+      <div class="card" id="cardBox">
+        <div class="card-meta">
+          <span id="cardTheme">Play &amp; Creativity</span>
+          <span id="cardNumber">Card 1</span>
+        </div>
+        <p class="prompt-main" id="cardPrompt"></p>
+        <div class="prompt-deep" id="deepSection">
+          <strong id="deepLabel">Delve Deeper</strong>
+          <span id="cardDeep"></span>
+        </div>
+      </div>
+
+      <div class="card-actions">
+        <button class="primary" id="drawBtn" onclick="drawCard()">Draw Card</button>
+        <button id="tokenBtn" onclick="addTokenToCenter()">Offer Token to Center</button>
+        <button id="passBtn" onclick="gentlePass()">Gentle Pass</button>
+      </div>
+      <div class="note" id="statusNote">No points, no timers—pass freely anytime.</div>
+    </section>
+
+    <!-- 3. Shared Connection Token Pool & Closing -->
+    <section class="panel">
+      <div class="section-label" id="trayLabel">Shared Connection Token Pool (<span id="tokenCount">0</span>)</div>
+      <div class="token-tray" id="tokenTray"></div>
+      <div class="note" id="trayNote">Tokens gather in the center for the whole group—not individual scores.</div>
+
+      <div class="card-actions">
+        <button onclick="toggleClosing()" id="closingBtn">Closing Ritual</button>
+        <button onclick="resetTray()">Reset Pool</button>
+      </div>
+
+      <div class="closing-box" id="closingBox">
+        <strong id="closingTitle">One-Word Takeaway &amp; Closing</strong>
+        <p id="closingBody" style="margin: 8px 0 0;"></p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const THEMES = {
+      play: {
+        color: "#e67e22",
+        en: "Play & Creativity",
+        hil: "Paghampang & Pagkamamugnaon"
+      },
+      mind: {
+        color: "#f1c40f",
+        en: "Mind & Body",
+        hil: "Hunahuna & Lawas"
+      },
+      nature: {
+        color: "#2ecc71",
+        en: "Restorative Nature",
+        hil: "Makapapahuway nga Kinaiyahan"
+      },
+      philo: {
+        color: "#3498db",
+        en: "Philosophical",
+        hil: "Pilosopikal"
+      },
+      spirit: {
+        color: "#9b59b6",
+        en: "Spiritual & Transcendent",
+        hil: "Espirituhanon & Labaw"
+      }
+    };
+
+    const MODES = [
+      {
+        en: "Tell & Share",
+        hil: "Sugid & Paambit",
+        cueEn: "Share a story, memory, or perspective at your own pace.",
+        cueHil: "Magpaambit sang istorya, handumanan, ukon pagtamod sa imo kaugalingon nga tiyempo."
+      },
+      {
+        en: "Think & Discuss",
+        hil: "Hunahuna & Istoryahanay",
+        cueEn: "Invite the group to reflect or talk through the prompt together.",
+        cueHil: "Agdaha ang grupo nga mamalandong ukon istoryahan ini sing ululupod."
+      },
+      {
+        en: "Act & Ask",
+        hil: "Himoa & Pamangkuta",
+        cueEn: "Try a small action/gesture or ask a gentle follow-up question.",
+        cueHil: "Maghimo sang gamay nga hulag ukon magpamangkot sing malulo."
+      }
+    ];
+
+    // Add more cards here as you migrate your full deck
+    const CARDS = [
+      {
+        theme: "play",
+        num: "1",
+        promptEn: "If your current mood were a weather pattern, how would you describe it?",
+        promptHil: "Kon ang imo balatyagon subong daw isa ka kahimtangan sang panahon, paano mo ini ilaragway?",
+        deepEn: "Co-create a silly 4-line poem with the person next to you.",
+        deepHil: "Maghimo sang malip-ot kag kataw-anan nga apat-ka-linya nga binalaybay kaupod ang tupad mo."
+      },
+      {
+        theme: "play",
+        num: "2",
+        promptEn: "Invent a brand-new ice cream or halo-halo flavor inspired by your mood today.",
+        promptHil: "Mag-imbento sang bag-o nga sabor sang ice cream ukon halo-halo nga base sa imo balatyagon subong.",
+        deepEn: "When have you surprised yourself by coming up with a creative idea out of nowhere?",
+        deepHil: "San-o mo nakibot ang imo kaugalingon kay nakahuna ka sang maayo nga ideya sing hinali?"
+      },
+      {
+        theme: "mind",
+        num: "1",
+        promptEn: "Take three slow, deep breaths with the group. How does your body feel right now?",
+        promptHil: "Magginhawa sing tatlo ka beses nga mahinay kag madalom kaupod ang grupo. Ano ang batyag sang imo lawas subong?",
+        deepEn: "Where in your body do you hold stress, and what gentle practice helps you release it?",
+        deepHil: "Diin sa imo lawas nagatipon ang kakapoy ukon tension, kag ano nga malulo nga paagi ang nagabulig buy-an ini?"
+      },
+      {
+        theme: "nature",
+        num: "1",
+        promptEn: "Describe your ideal cozy rainy-day activity in five words or fewer.",
+        promptHil: "Ilaragway ang imo paborito nga buhaton kon maulan sa lima ka tinaga ukon kubos pa.",
+        deepEn: "What outdoor place or natural sound helps you feel calmest?",
+        deepHil: "Ano nga lugar sa guwa ukon tunog sang kinaiyahan ang nagapalinong sa imo?"
+      },
+      {
+        theme: "philo",
+        num: "1",
+        promptEn: "What does 'freedom of expression' mean to you in how you dress, speak, or shape your space?",
+        promptHil: "Ano ang buot silingon sang hilway nga pagpahayag para sa imo sa paagi sang imo pagpanapot, paghambal, ukon pag-ayos sang imo palibot?",
+        deepEn: "How can playful curiosity help you approach something you've been overthinking?",
+        deepHil: "Paano makabulig ang pagkamausisaon agod atubangon ang butang nga ginapinsar mo sing sobra?"
+      },
+      {
+        theme: "spirit",
+        num: "1",
+        promptEn: "What is something small that gave you a sense of meaning or quiet gratitude this week?",
+        promptHil: "Ano ang isa ka gamay nga butang nga naghatag sa imo sang kahulugan ukon pagpasalamat subong nga semana?",
+        deepEn: "How do you stay connected to what matters most when days feel busy?",
+        deepHil: "Paano ka nagapabilin nga konektado sa mga butang nga importante kon masako ang mga inadlaw?"
+      }
+    ];
+
+    let lang = "en";
+    let showDeep = true;
+    let currentModeIdx = 0;
+    let currentTheme = "play";
+    let currentCard = CARDS[0];
+    let tokens = [];
+
+    function setThemeAccent(themeKey) {
+      const color = THEMES[themeKey].color;
+      document.documentElement.style.setProperty("--accent", color);
+      document.documentElement.style.setProperty("--accent-soft", color + "22");
+    }
+
+    function renderThemePills() {
+      const container = document.getElementById("themePills");
+      container.innerHTML = "";
+      Object.entries(THEMES).forEach(([key, info]) => {
+        const btn = document.createElement("button");
+        btn.textContent = info[lang];
+        if (key === currentTheme) btn.classList.add("active");
+        btn.onclick = () => {
+          currentTheme = key;
+          setThemeAccent(key);
+          drawCard();
+          renderThemePills();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderUI() {
+      const isHil = lang === "hil";
+      document.getElementById("subtitleText").textContent = isHil
+        ? "Malulo nga pag-angtanay • Indi paindis-indis • Ululupod nga espasyo"
+        : "Low-pressure connection • Non-competitive • Shared space";
+      document.getElementById("langToggle").textContent = isHil ? "Hiligaynon / EN" : "EN / Hiligaynon";
+      document.getElementById("depthToggle").textContent = isHil
+        ? (showDeep ? "Kalalawmon: Madalom" : "Kalalawmon: Magaan")
+        : (showDeep ? "Depth: Deeper" : "Depth: Gentle");
+      document.getElementById("spinnerLabel").textContent = isHil ? "Tikang 1 • Palibuta ang Mode" : "Step 1 • Spin Mode";
+      document.getElementById("spinBtn").textContent = isHil ? "Mag-spin" : "Spin Mode";
+      document.getElementById("themeLabel").textContent = isHil ? "Tikang 2 • Pili-a ang Tema & Gabota" : "Step 2 • Choose a Theme & Draw";
+      document.getElementById("drawBtn").textContent = isHil ? "Mag-gabot Baraha" : "Draw Card";
+      document.getElementById("tokenBtn").textContent = isHil ? "Ibutang ang Token sa Tunga" : "Offer Token to Center";
+      document.getElementById("passBtn").textContent = isHil ? "Malulo nga Pagpalipas" : "Gentle Pass";
+      document.getElementById("trayLabel").innerHTML = isHil
+        ? `Ululupod nga Connection Token Pool (<span id="tokenCount">${tokens.length}</span>)`
+        : `Shared Connection Token Pool (<span id="tokenCount">${tokens.length}</span>)`;
+      document.getElementById("trayNote").textContent = isHil
+        ? "Ang mga token nagatipon sa tunga para sa bilog nga grupo—indi ini puntos."
+        : "Tokens gather in the center for the whole group—not individual scores.";
+      document.getElementById("closingBtn").textContent = isHil ? "Ritwal sa Pagtapos" : "Closing Ritual";
+      document.getElementById("resetBtn")?.remove();
+      document.getElementById("closingTitle").textContent = isHil
+        ? "Isa-ka-Tinaga nga Balon & Pagtapos"
+        : "One-Word Takeaway & Closing";
+      document.getElementById("closingBody").textContent = isHil
+        ? "Magpili sang isa ka tinaga nga nagalaragway sang imo batyag subong, dayon maghimo sang tatlo ka mahinay nga pagginhawa. Salamat sa pag-upod kag pagpaambit."
+        : "Share one word describing how you feel right now, then take three slow breaths together. Thank you for showing up and sharing.";
+
+      const mode = MODES[currentModeIdx];
+      document.getElementById("currentMode").textContent = isHil ? mode.hil : mode.en;
+      document.getElementById("modeCue").textContent = isHil ? mode.cueHil : mode.cueEn;
+
+      const themeInfo = THEMES[currentCard.theme];
+      document.getElementById("cardTheme").textContent = themeInfo[lang];
+      document.getElementById("cardNumber").textContent = (isHil ? "Baraha " : "Card ") + currentCard.num;
+      document.getElementById("cardPrompt").textContent = isHil ? currentCard.promptHil : currentCard.promptEn;
+      document.getElementById("deepLabel").textContent = isHil ? "Mag-usisa Pa Gid" : "Delve Deeper";
+      document.getElementById("cardDeep").textContent = isHil ? currentCard.deepHil : currentCard.deepEn;
+      document.getElementById("deepSection").style.display = showDeep ? "block" : "none";
+
+      setThemeAccent(currentCard.theme);
+      renderThemePills();
+      renderTokens();
+    }
+
+    function toggleLang() {
+      lang = lang === "en" ? "hil" : "en";
+      renderUI();
+    }
+
+    function toggleDepth() {
+      showDeep = !showDeep;
+      renderUI();
+    }
+
+    function spinMode() {
+      currentModeIdx = Math.floor(Math.random() * MODES.length);
+      document.getElementById("statusNote").textContent = "";
+      renderUI();
+    }
+
+    function drawCard() {
+      const pool = CARDS.filter((c) => c.theme === currentTheme);
+      const source = pool.length ? pool : CARDS;
+      currentCard = source[Math.floor(Math.random() * source.length)];
+      document.getElementById("statusNote").textContent = "";
+      renderUI();
+    }
+
+    function addTokenToCenter() {
+      tokens.push(THEMES[currentCard.theme].color);
+      document.getElementById("statusNote").textContent =
+        lang === "hil"
+          ? "Nadugang ang Connection Token sa tunga sang grupo."
+          : "Added a Connection Token to the shared center pool.";
+      renderTokens();
+      updateCount();
+    }
+
+    function gentlePass() {
+      document.getElementById("statusNote").textContent =
+        lang === "hil"
+          ? "Okay lang magpalipas ukon magpahuway—wala sing penalidad."
+          : "Passing or pausing is always welcome—no pressure at all.";
+    }
+
+    function renderTokens() {
+      const tray = document.getElementById("tokenTray");
+      tray.innerHTML = "";
+      tokens.forEach((color) => {
+        const dot = document.createElement("span");
+        dot.className = "token";
+        dot.style.background = color;
+        tray.appendChild(dot);
+      });
+    }
+
+    function updateCount() {
+      const el = document.getElementById("tokenCount");
+      if (el) el.textContent = tokens.length;
+    }
+
+    function toggleClosing() {
+      document.getElementById("closingBox").classList.toggle("show");
+    }
+
+    function resetTray() {
+      tokens = [];
+      renderTokens();
+      updateCount();
+    }
+
+    renderUI();
+  </script>
+</body>
+</html>
